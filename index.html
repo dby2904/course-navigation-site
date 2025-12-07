@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>课程学习平台</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Microsoft YaHei', sans-serif; background: #f8f9fa; color: #333; line-height: 1.6; }
+        .top-bar { position: fixed; top: 0; left: 0; right: 0; background: white; box-shadow: 0 2px 10px rgba(0,0,0,0.1); z-index: 1000; padding: 10px 15px; display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 18px; font-weight: bold; color: #1890ff; }
+        .auth-btn { background: #1890ff; color: white; border: none; padding: 6px 15px; border-radius: 20px; font-size: 14px; cursor: pointer; }
+        .user-info { display: flex; align-items: center; gap: 10px; }
+        .user-name { font-size: 14px; }
+        .vip-badge { background: linear-gradient(45deg, #ffd700, #ff9500); color: #8a5b00; font-size: 12px; padding: 2px 8px; border-radius: 10px; font-weight: bold; }
+        .logout-btn { background: #ff4d4f; color: white; border: none; padding: 4px 12px; border-radius: 15px; font-size: 12px; cursor: pointer; }
+        .main-content { margin-top: 60px; padding-bottom: 80px; }
+        .swiper { width: 100%; height: 200px; margin-bottom: 20px; }
+        .swiper-slide { position: relative; border-radius: 10px; overflow: hidden; }
+        .swiper-slide img { width: 100%; height: 100%; object-fit: cover; }
+        .slide-title { position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(transparent, rgba(0,0,0,0.8)); color: white; padding: 15px; font-size: 16px; }
+        .courses-section { padding: 0 15px; }
+        .section-title { font-size: 18px; margin: 20px 0 15px; color: #1a1a1a; padding-left: 10px; border-left: 4px solid #1890ff; }
+        .course-list { display: flex; flex-direction: column; gap: 15px; }
+        .course-item { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 3px 10px rgba(0,0,0,0.08); transition: transform 0.3s ease, box-shadow 0.3s ease; }
+        .course-item:hover { transform: translateY(-3px); box-shadow: 0 5px 15px rgba(0,0,0,0.12); }
+        .course-image { width: 100%; height: 160px; object-fit: cover; }
+        .course-content { padding: 15px; }
+        .course-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+        .course-title { font-size: 16px; font-weight: 600; color: #1a1a1a; flex: 1; }
+        .course-tag { font-size: 12px; padding: 3px 10px; border-radius: 12px; margin-left: 10px; }
+        .tag-free { background: #e6f7ff; color: #1890ff; }
+        .tag-vip { background: #fff7e6; color: #fa8c16; }
+        .course-description { font-size: 14px; color: #666; margin: 10px 0; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .course-action { display: flex; justify-content: space-between; align-items: center; margin-top: 15px; padding-top: 15px; border-top: 1px solid #f0f0f0; }
+        .open-btn { background: #1890ff; color: white; border: none; padding: 8px 20px; border-radius: 20px; font-size: 14px; cursor: pointer; width: 100%; text-align: center; }
+        .open-btn:disabled { background: #ccc; cursor: not-allowed; }
+        .vip-lock { font-size: 12px; color: #fa8c16; display: flex; align-items: center; gap: 5px; }
+        .modal { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 2000; align-items: center; justify-content: center; padding: 20px; }
+        .modal-content { background: white; width: 100%; max-width: 400px; border-radius: 16px; overflow: hidden; animation: modalSlide 0.3s ease; }
+        @keyframes modalSlide { from { transform: translateY(50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .modal-header { padding: 20px; border-bottom: 1px solid #f0f0f0; text-align: center; }
+        .modal-title { font-size: 18px; font-weight: 600; }
+        .modal-body { padding: 20px; }
+        .form-group { margin-bottom: 20px; }
+        .form-label { display: block; margin-bottom: 8px; font-size: 14px; color: #666; }
+        .form-input { width: 100%; padding: 12px 15px; border: 1px solid #ddd; border-radius: 10px; font-size: 16px; transition: border-color 0.3s; }
+        .form-input:focus { outline: none; border-color: #1890ff; }
+        .form-error { color: #ff4d4f; font-size: 12px; margin-top: 5px; display: none; }
+        .modal-footer { padding: 20px; border-top: 1px solid #f0f0f0; display: flex; flex-direction: column; gap: 10px; }
+        .submit-btn { background: #1890ff; color: white; border: none; padding: 14px; border-radius: 10px; font-size: 16px; cursor: pointer; width: 100%; }
+        .switch-mode { text-align: center; font-size: 14px; color: #666; }
+        .switch-mode a { color: #1890ff; text-decoration: none; margin-left: 5px; }
+        .close-modal { position: absolute; top: 15px; right: 15px; background: none; border: none; font-size: 24px; color: #999; cursor: pointer; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+        .close-modal:hover { background: #f5f5f5; }
+        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: white; border-top: 1px solid #f0f0f0; display: flex; justify-content: space-around; padding: 10px 0; z-index: 1000; }
+        .nav-item { display: flex; flex-direction: column; align-items: center; text-decoration: none; color: #999; font-size: 12px; }
+        .nav-item.active { color: #1890ff; }
+        .nav-icon { font-size: 20px; margin-bottom: 4px; }
+        @media (min-width: 768px) { .swiper { height: 300px; } .course-image { height: 200px; } .course-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; } .modal-content { max-width: 450px; } }
+        .admin-link { margin-left: 15px; color: #666; text-decoration: none; font-size: 14px; }
+        .loading { text-align: center; padding: 40px; color: #999; }
+        .spinner { width: 40px; height: 40px; border: 3px solid #f3f3f3; border-top: 3px solid #1890ff; border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 15px; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+    <div class="top-bar">
+        <div class="logo">学课网</div>
+        <div id="userArea"></div>
+    </div>
+
+    <div class="main-content">
+        <div class="swiper">
+            <div class="swiper-wrapper">
+                <div class="swiper-slide"><img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=800&q=80" alt="学习"><div class="slide-title">开启你的学习之旅</div></div>
+                <div class="swiper-slide"><img src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=800&q=80" alt="课程"><div class="slide-title">精品课程免费学</div></div>
+                <div class="swiper-slide"><img src="https://images.unsplash.com/photo-1456513080510-3449c76e7f32?w=800&q=80" alt="VIP"><div class="slide-title">VIP会员专属课程</div></div>
+            </div>
+            <div class="swiper-pagination"></div>
+        </div>
+
+        <div class="courses-section">
+            <h2 class="section-title">免费课程</h2>
+            <div class="course-list" id="freeCourses"></div>
+        </div>
+
+        <div class="courses-section">
+            <h2 class="section-title">VIP会员课程</h2>
+            <div class="course-list" id="vipCourses"></div>
+        </div>
+    </div>
+
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeModal('loginModal')">×</button>
+            <div class="modal-header"><h2 class="modal-title">登录</h2></div>
+            <div class="modal-body">
+                <form id="loginForm">
+                    <div class="form-group"><label class="form-label">手机号</label><input type="tel" class="form-input" id="loginPhone" placeholder="请输入手机号" maxlength="11" required><div class="form-error" id="loginPhoneError"></div></div>
+                    <div class="form-group"><label class="form-label">密码</label><input type="password" class="form-input" id="loginPassword" placeholder="请输入密码" required><div class="form-error" id="loginPasswordError"></div></div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="submit" class="submit-btn" onclick="login()">登录</button>
+                <div class="switch-mode">还没有账号？<a href="javascript:void(0)" onclick="showRegister()">立即注册</a></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="registerModal" class="modal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeModal('registerModal')">×</button>
+            <div class="modal-header"><h2 class="modal-title">注册账号</h2></div>
+            <div class="modal-body">
+                <form id="registerForm">
+                    <div class="form-group"><label class="form-label">手机号</label><input type="tel" class="form-input" id="registerPhone" placeholder="请输入手机号" maxlength="11" required><div class="form-error" id="registerPhoneError"></div></div>
+                    <div class="form-group"><label class="form-label">密码</label><input type="password" class="form-input" id="registerPassword" placeholder="设置登录密码" required><div class="form-error" id="registerPasswordError"></div></div>
+                    <div class="form-group"><label class="form-label">确认密码</label><input type="password" class="form-input" id="registerConfirmPassword" placeholder="请再次输入密码" required><div class="form-error" id="registerConfirmError"></div></div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="submit" class="submit-btn" onclick="register()">注册</button>
+                <div class="switch-mode">已有账号？<a href="javascript:void(0)" onclick="showLogin()">立即登录</a></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="bottom-nav">
+        <a href="index.html" class="nav-item active"><span class="nav-icon">🏠</span><span>首页</span></a>
+        <a href="javascript:void(0)" class="nav-item" onclick="checkAdminAccess()"><span class="nav-icon">👑</span><span>会员中心</span></a>
+        <a href="admin.html" class="nav-item" id="adminNav" style="display: none;"><span class="nav-icon">⚙️</span><span>管理后台</span></a>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <script>
+        const courses = [
+            { id: 1, title: "Python编程入门", image: "https://images.unsplash.com/photo-1526379879527-8559ecfcaec7?w=400&q=80", description: "零基础学习Python编程，掌握编程基础语法和逻辑思维", yuqueUrl: "你的免费语雀文档链接1", isFree: true, type: "免费" },
+            { id: 2, title: "前端开发基础", image: "https://images.unsplash.com/photo-1627398242454-45a1465c2479?w=400&q=80", description: "学习HTML、CSS、JavaScript基础知识，构建网页应用", yuqueUrl: "你的免费语雀文档链接2", isFree: true, type: "免费" },
+            { id: 3, title: "VIP专享：人工智能实战", image: "https://images.unsplash.com/photo-1620712943543-bcc4688e7485?w=400&q=80", description: "深度学习、机器学习实战项目，包含TensorFlow和PyTorch", yuqueUrl: "你的VIP语雀文档链接1", isFree: false, type: "VIP" },
+            { id: 4, title: "VIP专享：大数据分析", image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=400&q=80", description: "Hadoop、Spark实战，数据挖掘与可视化分析", yuqueUrl: "你的VIP语雀文档链接2", isFree: false, type: "VIP" },
+            { id: 5, title: "JavaScript高级编程", image: "https://images.unsplash.com/photo-1579468118864-1b9ea3c0db4a?w=400&q=80", description: "深入理解JavaScript闭包、原型链、异步编程", yuqueUrl: "你的免费语雀文档链接3", isFree: true, type: "免费" },
+            { id: 6, title: "VIP专享：架构师课程", image: "https://images.unsplash.com/photo-1517077304055-6e89abbf09b0?w=400&q=80", description: "微服务架构、分布式系统设计、高并发处理", yuqueUrl: "你的VIP语雀文档链接3", isFree: false, type: "VIP" }
+        ];
+        let currentUser = null;
+        function initPage() {
+            const swiper = new Swiper('.swiper', { autoplay: { delay: 3000, disableOnInteraction: false }, pagination: { el: '.swiper-pagination', clickable: true }, loop: true, effect: 'slide' });
+            loadUserInfo(); renderCourses(); showAdminNav();
+        }
+        function loadUserInfo() {
+            const user = JSON.parse(localStorage.getItem('currentUser'));
+            if (user) { currentUser = user; updateUserUI(); }
+        }
+        function updateUserUI() {
+            const userArea = document.getElementById('userArea');
+            if (currentUser) {
+                userArea.innerHTML = `<div class="user-info"><span class="user-name">${currentUser.phone}</span>${currentUser.isVip ? '<span class="vip-badge">VIP</span>' : ''}<button class="logout-btn" onclick="logout()">退出</button></div>`;
+            } else {
+                userArea.innerHTML = `<button class="auth-btn" onclick="showLogin()">登录/注册</button>`;
+            }
+        }
+        function renderCourses() {
+            const freeCoursesContainer = document.getElementById('freeCourses');
+            const vipCoursesContainer = document.getElementById('vipCourses');
+            const freeCourses = courses.filter(course => course.isFree);
+            const vipCourses = courses.filter(course => !course.isFree);
+            freeCoursesContainer.innerHTML = freeCourses.map(course => `
+                <div class="course-item"><img src="${course.image}" alt="${course.title}" class="course-image">
+                    <div class="course-content"><div class="course-header"><h3 class="course-title">${course.title}</h3><span class="course-tag tag-free">${course.type}</span></div>
+                    <p class="course-description">${course.description}</p><div class="course-action">
+                    <button class="open-btn" onclick="openCourse(${course.id})">立即学习</button></div></div></div>`).join('');
+            vipCoursesContainer.innerHTML = vipCourses.map(course => `
+                <div class="course-item"><img src="${course.image}" alt="${course.title}" class="course-image">
+                    <div class="course-content"><div class="course-header"><h3 class="course-title">${course.title}</h3><span class="course-tag tag-vip">${course.type}</span></div>
+                    <p class="course-description">${course.description}</p><div class="course-action">${currentUser && currentUser.isVip ? 
+                        `<button class="open-btn" onclick="openCourse(${course.id})">立即学习</button>` :
+                        `<div class="vip-lock">🔒 仅限VIP会员${currentUser ? 
+                            '<button class="open-btn" onclick="showVipPrompt()">开通VIP</button>' :
+                            '<button class="open-btn" onclick="showLogin()">登录查看</button>'}</div>`}</div></div></div>`).join('');
+        }
+        function openCourse(courseId) {
+            const course = courses.find(c => c.id === courseId);
+            if (!course) return;
+            if (!course.isFree && (!currentUser || !currentUser.isVip)) { alert('此课程需要VIP会员权限！'); return; }
+            window.open(course.yuqueUrl, '_blank');
+        }
+        function showLogin() { document.getElementById('registerModal').style.display = 'none'; document.getElementById('loginModal').style.display = 'flex'; clearFormErrors(); }
+        function showRegister() { document.getElementById('loginModal').style.display = 'none'; document.getElementById('registerModal').style.display = 'flex'; clearFormErrors(); }
+        function closeModal(modalId) { document.getElementById(modalId).style.display = 'none'; }
+        function clearFormErrors() { document.querySelectorAll('.form-error').forEach(el => { el.style.display = 'none'; }); }
+        function showError(elementId, message) { const errorEl = document.getElementById(elementId); errorEl.textContent = message; errorEl.style.display = 'block'; }
+        function validatePhone(phone) { const phoneRegex = /^1[3-9]\d{9}$/; return phoneRegex.test(phone); }
+        function validatePassword(password) { return password.length >= 6; }
+        function login() {
+            const phone = document.getElementById('loginPhone').value;
+            const password = document.getElementById('loginPassword').value;
+            clearFormErrors();
+            if (!validatePhone(phone)) { showError('loginPhoneError', '请输入正确的手机号'); return; }
+            if (!validatePassword(password)) { showError('loginPasswordError', '密码至少6位'); return; }
+            const users = JSON.parse(localStorage.getItem('users')) || [];
+            const user = users.find(u => u.phone === phone && u.password === password);
+            if (user) { currentUser = user; localStorage.setItem('currentUser', JSON.stringify(user)); updateUserUI(); renderCourses(); closeModal('loginModal'); showAdminNav(); alert('登录成功！'); } else { showError('loginPasswordError', '手机号或密码错误'); }
+        }
+        function register() {
+            const phone = document.getElementById('registerPhone').value;
+            const password = document.getElementById('registerPassword').value;
+            const confirmPassword = document.getElementById('registerConfirmPassword').value;
+            clearFormErrors();
+            if (!validatePhone(phone)) { showError('registerPhoneError', '请输入正确的手机号'); return; }
+            if (!validatePassword(password)) { showError('registerPasswordError', '密码至少6位'); return; }
+            if (password !== confirmPassword) { showError('registerConfirmError', '两次输入的密码不一致'); return; }
+            const users = JSON.parse(localStorage.getItem('users')) || [];
+            if (users.some(u => u.phone === phone)) { showError('registerPhoneError', '该手机号已注册'); return; }
+            const newUser = { id: Date.now(), phone: phone, password: password, isVip: false, createdAt: new Date().toISOString(), isAdmin: false };
+            users.push(newUser); localStorage.setItem('users', JSON.stringify(users)); localStorage.setItem('currentUser', JSON.stringify(newUser));
+            currentUser = newUser; updateUserUI(); renderCourses(); closeModal('registerModal'); alert('注册成功！');
+        }
+        function logout() { if (confirm('确定要退出登录吗？')) { localStorage.removeItem('currentUser'); currentUser = null; updateUserUI(); renderCourses(); showAdminNav(); alert('已退出登录'); } }
+        function showVipPrompt() { alert('请联系管理员开通VIP权限！\n管理员手机号：18888888888'); }
+        function checkAdminAccess() { if (!currentUser) { showLogin(); return; } if (currentUser.isVip) { alert('您已经是VIP会员！'); } else { showVipPrompt(); } }
+        function showAdminNav() { const adminNav = document.getElementById('adminNav'); const adminUser = JSON.parse(localStorage.getItem('adminUser')); if (currentUser && currentUser.isAdmin) { adminNav.style.display = 'flex'; } else if (adminUser) { adminNav.style.display = 'flex'; } else { adminNav.style.display = 'none'; } }
+        window.onload = initPage;
+    </script>
+</body>
+</html>
