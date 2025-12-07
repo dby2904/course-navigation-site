@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>管理员后台</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Microsoft YaHei', sans-serif; background: #f0f2f5; color: #333; line-height: 1.6; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .header { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
+        .header h1 { color: #1890ff; font-size: 20px; }
+        .back-btn { background: #1890ff; color: white; border: none; padding: 8px 16px; border-radius: 20px; cursor: pointer; text-decoration: none; display: inline-block; }
+        .stats-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 20px; }
+        .stat-card { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .stat-number { font-size: 24px; font-weight: bold; color: #1890ff; margin: 10px 0; }
+        .stat-label { color: #666; font-size: 14px; }
+        .main-content { background: white; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); padding: 20px; margin-top: 20px; }
+        .section-title { font-size: 18px; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid #1890ff; display: flex; justify-content: space-between; align-items: center; }
+        .table-container { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; }
+        th { background: #fafafa; font-weight: 600; color: #666; }
+        tr:hover { background: #f9f9f9; }
+        .vip-toggle { background: #fa8c16; color: white; border: none; padding: 6px 12px; border-radius: 15px; cursor: pointer; font-size: 12px; }
+        .vip-toggle.vip { background: #52c41a; }
+        .search-box { margin-bottom: 20px; display: flex; gap: 10px; }
+        .search-input { flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 14px; }
+        .search-btn { background: #1890ff; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; }
+        .pagination { display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 20px; }
+        .page-btn { padding: 8px 12px; border: 1px solid #ddd; background: white; cursor: pointer; border-radius: 5px; }
+        .page-btn.active { background: #1890ff; color: white; border-color: #1890ff; }
+        .admin-login { max-width: 400px; margin: 100px auto; padding: 30px; background: white; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .admin-login h2 { text-align: center; margin-bottom: 30px; color: #1890ff; }
+        .form-group { margin-bottom: 20px; }
+        .form-label { display: block; margin-bottom: 8px; color: #666; }
+        .form-input { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px; }
+        .login-btn { width: 100%; padding: 12px; background: #1890ff; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; }
+        .error-message { color: #ff4d4f; font-size: 12px; margin-top: 5px; display: none; }
+        @media (max-width: 768px) { .container { padding: 10px; } .header { flex-direction: column; gap: 15px; text-align: center; } .stats-cards { grid-template-columns: 1fr; } th, td { padding: 8px; font-size: 14px; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="adminLogin" class="admin-login">
+            <h2>管理员登录</h2>
+            <form id="adminLoginForm">
+                <div class="form-group"><label class="form-label">管理员账号</label><input type="text" class="form-input" id="adminUsername" placeholder="请输入管理员账号" required><div class="error-message" id="usernameError"></div></div>
+                <div class="form-group"><label class="form-label">密码</label><input type="password" class="form-input" id="adminPassword" placeholder="请输入密码" required><div class="error-message" id="passwordError"></div></div>
+                <button type="button" class="login-btn" onclick="adminLogin()">登录</button>
+            </form>
+        </div>
+
+        <div id="adminPanel" style="display: none;">
+            <div class="header"><h1>课程平台管理后台</h1><a href="index.html" class="back-btn">返回首页</a></div>
+            <div class="stats-cards">
+                <div class="stat-card"><div class="stat-label">总用户数</div><div class="stat-number" id="totalUsers">0</div></div>
+                <div class="stat-card"><div class="stat-label">VIP用户数</div><div class="stat-number" id="vipUsers">0</div></div>
+                <div class="stat-card"><div class="stat-label">总课程数</div><div class="stat-number" id="totalCourses">0</div></div>
+                <div class="stat-card"><div class="stat-label">VIP课程数</div><div class="stat-number" id="vipCoursesCount">0</div></div>
+            </div>
+            <div class="main-content">
+                <div class="section-title"><span>用户管理</span><div class="search-box"><input type="text" class="search-input" id="userSearch" placeholder="搜索手机号或用户名"><button class="search-btn" onclick="searchUsers()">搜索</button></div></div>
+                <div class="table-container"><table><thead><tr><th>用户ID</th><th>手机号</th><th>注册时间</th><th>VIP状态</th><th>操作</th></tr></thead><tbody id="usersTable"></tbody></table></div>
+                <div class="pagination" id="userPagination"></div>
+            </div>
+            <div class="main-content" style="margin-top: 20px;">
+                <div class="section-title"><span>课程管理</span><button class="search-btn" onclick="refreshCourses()">刷新课程</button></div>
+                <div class="table-container"><table><thead><tr><th>课程ID</th><th>课程名称</th><th>课程类型</th><th>语雀链接</th><th>操作</th></tr></thead><tbody id="coursesTable"></tbody></table></div>
+            </div>
+            <div class="main-content" style="margin-top: 20px;">
+                <div class="section-title"><span>快速操作</span></div>
+                <div style="padding: 20px; text-align: center;"><button class="search-btn" onclick="addTestUsers()" style="background: #52c41a; margin-right: 10px;">添加测试用户</button><button class="search-btn" onclick="resetAllData()" style="background: #ff4d4f;">重置所有数据</button></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const ADMIN_ACCOUNT = { username: "admin", password: "admin123" };
+        const courses = [
+            { id: 1, title: "Python编程入门", description: "零基础学习Python编程，掌握编程基础语法和逻辑思维", yuqueUrl: "你的免费语雀文档链接1", isFree: true, type: "免费" },
+            { id: 2, title: "前端开发基础", description: "学习HTML、CSS、JavaScript基础知识，构建网页应用", yuqueUrl: "你的免费语雀文档链接2", isFree: true, type: "免费" },
+            { id: 3, title: "VIP专享：人工智能实战", description: "深度学习、机器学习实战项目，包含TensorFlow和PyTorch", yuqueUrl: "你的VIP语雀文档链接1", isFree: false, type: "VIP" },
+            { id: 4, title: "VIP专享：大数据分析", description: "Hadoop、Spark实战，数据挖掘与可视化分析", yuqueUrl: "你的VIP语雀文档链接2", isFree: false, type: "VIP" }
+        ];
+        function initAdmin() { const adminUser = JSON.parse(localStorage.getItem('adminUser')); if (adminUser) { showAdminPanel(); } }
+        function adminLogin() {
+            const username = document.getElementById('adminUsername').value;
+            const password = document.getElementById('adminPassword').value;
+            document.getElementById('usernameError').style.display = 'none';
+            document.getElementById('passwordError').style.display = 'none';
+            if (username === ADMIN_ACCOUNT.username && password === ADMIN_ACCOUNT.password) {
+                const adminUser = { username: username, isAdmin: true, loginTime: new Date().toISOString() };
+                localStorage.setItem('adminUser', JSON.stringify(adminUser));
+                showAdminPanel();
+            } else {
+                if (username !== ADMIN_ACCOUNT.username) { document.getElementById('usernameError').textContent = '管理员账号错误'; document.getElementById('usernameError').style.display = 'block'; }
+                else { document.getElementById('passwordError').textContent = '密码错误'; document.getElementById('passwordError').style.display = 'block'; }
+            }
+        }
+        function showAdminPanel() {
+            document.getElementById('adminLogin').style.display = 'none';
+            document.getElementById('adminPanel').style.display = 'block';
+            loadStatistics(); loadUsers(); loadCourses();
+        }
+        function loadStatistics() {
+            const users = JSON.parse(localStorage.getItem('users')) || [];
+            const vipUsers = users.filter(user => user.isVip);
+            document.getElementById('totalUsers').textContent = users.length;
+            document.getElementById('vipUsers').textContent = vipUsers.length;
+            document.getElementById('totalCourses').textContent = courses.length;
+            document.getElementById('vipCoursesCount').textContent = courses.filter(c => !c.isFree).length;
+        }
+        function loadUsers() {
+            const users = JSON.parse(localStorage.getItem('users')) || [];
+            const usersTable = document.getElementById('usersTable');
+            usersTable.innerHTML = users.map((user, index) => `
+                <tr><td>${user.id}</td><td>${user.phone}</td><td>${new Date(user.createdAt).toLocaleDateString()}</td><td>${user.isVip ? 'VIP会员' : '普通用户'}</td>
+                <td><button class="vip-toggle ${user.isVip ? 'vip' : ''}" onclick="toggleVipStatus(${user.id})">${user.isVip ? '取消VIP' : '开通VIP'}</button></td></tr>`).join('');
+            document.getElementById('userPagination').innerHTML = '';
+        }
+        function searchUsers() {
+            const searchTerm = document.getElementById('userSearch').value.toLowerCase();
+            const users = JSON.parse(localStorage.getItem('users')) || [];
+            const usersTable = document.getElementById('usersTable');
+            if (!searchTerm) { loadUsers(); return; }
+            const filteredUsers = users.filter(user => user.phone.includes(searchTerm));
+            usersTable.innerHTML = filteredUsers.map(user => `
+                <tr><td>${user.id}</td><td>${user.phone}</td><td>${new Date(user.createdAt).toLocaleDateString()}</td><td>${user.isVip ? 'VIP会员' : '普通用户'}</td>
+                <td><button class="vip-toggle ${user.isVip ? 'vip' : ''}" onclick="toggleVipStatus(${user.id})">${user.isVip ? '取消VIP' : '开通VIP'}</button></td></tr>`).join('');
+        }
+        function toggleVipStatus(userId) {
+            const users = JSON.parse(localStorage.getItem('users')) || [];
+            const userIndex = users.findIndex(user => user.id === userId);
+            if (userIndex !== -1) {
+                users[userIndex].isVip = !users[userIndex].isVip;
+                localStorage.setItem('users', JSON.stringify(users));
+                const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+                if (currentUser && currentUser.id === userId) { currentUser.isVip = users[userIndex].isVip; localStorage.setItem('currentUser', JSON.stringify(currentUser)); }
+                loadUsers(); loadStatistics(); alert(`已${users[userIndex].isVip ? '开通' : '取消'}VIP权限`);
+            }
+        }
+        function loadCourses() {
+            const coursesTable = document.getElementById('coursesTable');
+            coursesTable.innerHTML = courses.map(course => `
+                <tr><td>${course.id}</td><td>${course.title}</td><td>${course.type}</td>
+                <td style="max-width: 200px; overflow: hidden; text-overflow: ellipsis;">${course.yuqueUrl}</td>
+                <td><button class="search-btn" style="padding: 6px 12px; font-size: 12px;" onclick="copyCourseLink('${course.yuqueUrl}')">复制链接</button></td></tr>`).join('');
+        }
+        function copyCourseLink(link) { navigator.clipboard.writeText(link).then(() => { alert('链接已复制到剪贴板'); }); }
+        function refreshCourses() { loadCourses(); alert('课程列表已刷新'); }
+        function addTestUsers() {
+            const testUsers = [
+                { id: 1001, phone: '13800138001', password: '123456', isVip: true, createdAt: new Date().toISOString(), isAdmin: false },
+                { id: 1002, phone: '13800138002', password: '123456', isVip: false, createdAt: new Date().toISOString(), isAdmin: false },
+                { id: 1003, phone: '13800138003', password: '123456', isVip: true, createdAt: new Date().toISOString(), isAdmin: false }
+            ];
+            const existingUsers = JSON.parse(localStorage.getItem('users')) || [];
+            testUsers.forEach(testUser => { if (!existingUsers.some(u => u.phone === testUser.phone)) { existingUsers.push(testUser); } });
+            localStorage.setItem('users', JSON.stringify(existingUsers));
+            loadUsers(); loadStatistics(); alert('测试用户添加成功！\nVIP用户：13800138001\n普通用户：13800138002');
+        }
+        function resetAllData() { if (confirm('确定要重置所有数据吗？这将删除所有用户数据！')) { localStorage.removeItem('users'); localStorage.removeItem('currentUser'); loadUsers(); loadStatistics(); alert('所有数据已重置'); } }
+        window.onload = initAdmin;
+    </script>
+</body>
+</html>
